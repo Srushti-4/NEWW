@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import {
-  CHECKLIST, EXTRA, MISMATCH, MISSING, SAMPLE_KEYS, STATUS_LABELS,
+  CHECKLIST, EXTRA, applyRename, parseRename, MISMATCH, MISSING, SAMPLE_KEYS, STATUS_LABELS,
   buildFindings, checkEntitlements, columnsOf, compareReports, isNumericCol, issueCounts,
   makeReports, parseCSV, sampleEntitlementCase, toCSV, toMarkdown,
 } from '@/lib/validator';
@@ -84,10 +84,17 @@ function ComparisonTab() {
   const [files, setFiles] = useState({ legacy: null, migrated: null });
   const [keys, setKeys] = useState(SAMPLE_KEYS);
   const [tol, setTol] = useState(0.01);
+  const [relPct, setRelPct] = useState(0);
+  const [rename, setRename] = useState('');
   const [filter, setFilter] = useState(STATUSES);
 
   const legacy = source === 'sample' ? sample.legacy : files.legacy?.rows;
-  const migrated = source === 'sample' ? sample.migrated : files.migrated?.rows;
+  const rawMigrated = source === 'sample' ? sample.migrated : files.migrated?.rows;
+  let migrated = rawMigrated, renameError = '';
+  if (rawMigrated) {
+    try { migrated = applyRename(rawMigrated, parseRename(rename)); }
+    catch (e) { renameError = e.message; }
+  }
   const shared = legacy && migrated ? columnsOf(legacy).filter((c) => columnsOf(migrated).includes(c)) : [];
 
   const onFile = (side) => async (e) => {
@@ -104,7 +111,7 @@ function ComparisonTab() {
 
   let result = null, error = '';
   if (legacy && migrated && keys.length) {
-    try { result = compareReports(legacy, migrated, keys.filter((k) => shared.includes(k)), Number(tol) || 0); }
+    try { result = compareReports(legacy, migrated, keys.filter((k) => shared.includes(k)), Number(tol) || 0, (Number(relPct) || 0) / 100); }
     catch (e) { error = e.message; }
   }
   const findings = result ? buildFindings(result) : [];
@@ -148,10 +155,20 @@ function ComparisonTab() {
             <label className="rmv-inline">Tolerance{' '}
               <input type="number" min="0" step="0.01" value={tol} onChange={(e) => setTol(e.target.value)} />
             </label>
+            <label className="rmv-inline" title="A value matches when it is within the absolute OR the % tolerance, whichever is larger.">
+              or %{' '}
+              <input type="number" min="0" step="0.1" value={relPct} onChange={(e) => setRelPct(e.target.value)} />
+            </label>
+            <label className="rmv-inline">Renamed columns{' '}
+              <input type="text" value={rename} placeholder="revenue=net_revenue"
+                     onChange={(e) => setRename(e.target.value)} aria-describedby="rmv-rename-help" />
+            </label>
+            <p id="rmv-rename-help" className="rmv-note">Renamed columns: legacy=migrated, comma-separated.</p>
           </div>
         )}
       </div>
 
+      {renameError && <div className="rmv-banner rmv-fail" role="alert">{renameError}</div>}
       {error && <div className="rmv-banner rmv-fail" role="alert">{error}</div>}
       {legacy && migrated && !keys.length && <div className="rmv-banner rmv-warn">Choose at least one key column.</div>}
 
@@ -159,7 +176,10 @@ function ComparisonTab() {
         <>
           <div className={`rmv-banner ${s.passed ? 'rmv-pass' : 'rmv-fail'}`} role="status">
             <strong>{s.passed ? 'PASS' : 'FAIL'}</strong>{' '}
-            {s.passed ? `all ${s.compared} keys match within tolerance.` : `${s.compared - s.matched} of ${s.compared} keys need attention.`}
+            {s.passed ? `all ${s.compared} keys match within tolerance.` : [
+              s.compared - s.matched ? `${s.compared - s.matched} of ${s.compared} keys need attention` : '',
+              s.columnsMissing.length ? `${s.columnsMissing.length} column(s) missing in migrated: ${s.columnsMissing.join(', ')}` : '',
+            ].filter(Boolean).join('; ') + '.'}
           </div>
           <div className="rmv-metrics">
             {[['Match rate', `${s.matchRate}%`], ['Matched', s.matched], ['Mismatched', s.mismatched],
