@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import {
-  EXTRA, MISMATCH, MISSING, SAMPLE_KEYS, STATUS_LABELS,
+  CHECKLIST, EXTRA, MISMATCH, MISSING, SAMPLE_KEYS, STATUS_LABELS,
   buildFindings, checkEntitlements, columnsOf, compareReports, isNumericCol, issueCounts,
   makeReports, parseCSV, sampleEntitlementCase, toCSV, toMarkdown,
 } from '@/lib/validator';
@@ -110,7 +110,7 @@ function ComparisonTab() {
   const findings = result ? buildFindings(result) : [];
   const s = result?.summary;
   const visible = result ? result.issues.filter((r) => filter.includes(r.status)) : [];
-  const cols = result ? [...result.keys, 'status', 'mismatched_columns',
+  const cols = result ? [...result.keys, 'status', 'mismatched_columns', 'suggestion',
     ...[...result.measures, ...result.attributes].flatMap((c) => [`${c}_legacy`, `${c}_migrated`])] : [];
 
   return (
@@ -200,6 +200,18 @@ function ComparisonTab() {
 
           {!s.passed && (
             <div className="rmv-panel">
+              <h4>What to check</h4>
+              {[[MISMATCH, s.mismatched], [MISSING, s.missing], [EXTRA, s.extra]].filter(([, n]) => n).map(([st, n]) => (
+                <details key={st} className="rmv-check-list">
+                  <summary>{STATUS_LABELS[st]} ({n} rows) - likely causes</summary>
+                  <ul>{CHECKLIST[st].map((c) => <li key={c}>{c}</li>)}</ul>
+                </details>
+              ))}
+            </div>
+          )}
+
+          {!s.passed && (
+            <div className="rmv-panel">
               <div className="rmv-panel-head">
                 <h4>Rows to review ({visible.length})</h4>
                 <div className="rmv-inline">
@@ -217,7 +229,7 @@ function ComparisonTab() {
                   <thead><tr>{cols.map((c) => <th key={c}>{c}</th>)}</tr></thead>
                   <tbody>
                     {visible.slice(0, 200).map((r, i) => (
-                      <tr key={i}>{cols.map((c) => <td key={c}>{r[c] == null ? '' : String(r[c])}</td>)}</tr>
+                      <tr key={i}>{cols.map((c) => <td key={c} className={c === 'suggestion' ? 'rmv-suggest' : undefined}>{r[c] == null ? '' : String(r[c])}</td>)}</tr>
                     ))}
                   </tbody>
                 </table>

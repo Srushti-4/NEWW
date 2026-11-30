@@ -103,3 +103,9 @@
 .rmv-bar-col:hover .rmv-bar, .rmv-bar-col:focus .rmv-bar { filter: brightness(1.08); }
 .rmv-tip { position: absolute; bottom: calc(100% + 0.25rem); left: 50%; transform: translateX(-50%); z-index: 5; background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow-lg); border-radius: 8px; padding: 0.5rem 0.7rem; font-size: 0.78rem; white-space: nowrap; color: var(--text); }
 .rmv-chart + .rmv-details { margin-top: 2rem; }
+
+/* suggestions */
+.rmv-table td.rmv-suggest { white-space: normal; min-width: 22rem; color: var(--text2); }
+.rmv-check-list { border-top: 1px solid var(--border); padding: 0.5rem 0; font-size: 0.88rem; }
+.rmv-check-list summary { cursor: pointer; font-weight: 600; }
+.rmv-check-list ul { margin: 0.5rem 0 0 1.2rem; line-height: 1.6; color: var(--text2); }
