@@ -23,3 +23,7 @@ yarn-error.log*
 
 # vercel
 .vercel
+
+# accidental copies
+* - Copy
+* - Copy.*
