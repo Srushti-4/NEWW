@@ -82,13 +82,14 @@ export function Hero() {
         <div className="fade-up" style={{ transitionDelay: '100ms' }}>
           <div className="hero-photo">
             <Image
-              src="/first.jpg"
+              src="/hero-photo.jpg"
               alt="Srushti Mohire portrait"
-              width={360}
-              height={360}
+              width={700}
+              height={700}
               priority
-              /* Zoom in on the person: crops out the ceiling and the banner text along the bottom. */
-              style={{ width: '100%', height: '100%', objectFit: 'cover', transform: 'scale(1.7)', transformOrigin: '54% 76%' }}
+              /* hero-photo.jpg is first.jpg pre-cropped to the person and sharpened, at 2x the display size,
+                 so it stays crisp (a CSS scale() zoom made the browser upscale it and look soft). */
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
           </div>
           <div className="hero-social">
