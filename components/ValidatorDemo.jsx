@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import {
-  CHECKLIST, EXTRA, applyRename, parseRename, MISMATCH, MISSING, SAMPLE_KEYS, STATUS_LABELS,
+  CHECKLIST, EXTRA, applyRename, compareAggregated, parseRename, suggestKeys, toHTML, MISMATCH, MISSING, SAMPLE_KEYS, STATUS_LABELS,
   buildFindings, checkEntitlements, columnsOf, compareReports, isNumericCol, issueCounts,
   makeReports, parseCSV, sampleEntitlementCase, toCSV, toMarkdown,
 } from '@/lib/validator';
@@ -87,6 +87,7 @@ function ComparisonTab() {
   const [relPct, setRelPct] = useState(0);
   const [rename, setRename] = useState('');
   const [filter, setFilter] = useState(STATUSES);
+  const [mode, setMode] = useState('rows');
 
   const legacy = source === 'sample' ? sample.legacy : files.legacy?.rows;
   const rawMigrated = source === 'sample' ? sample.migrated : files.migrated?.rows;
@@ -104,15 +105,23 @@ function ComparisonTab() {
     setFiles((prev) => {
       const next = { ...prev, [side]: { name: f.name, rows } };
       const base = next.legacy?.rows;
-      if (base) setKeys(columnsOf(base).filter((c) => !isNumericCol(base, c)).slice(0, 3));
+      if (base) {
+        const found = suggestKeys(base, next.migrated?.rows);
+        setKeys(found.length ? found : columnsOf(base).filter((c) => !isNumericCol(base, c)).slice(0, 3));
+      }
       return next;
     });
   };
 
+  const detected = useMemo(() => (legacy && migrated ? suggestKeys(legacy, migrated) : []), [legacy, migrated]);
+
   let result = null, error = '';
   if (legacy && migrated && keys.length) {
-    try { result = compareReports(legacy, migrated, keys.filter((k) => shared.includes(k)), Number(tol) || 0, (Number(relPct) || 0) / 100); }
-    catch (e) { error = e.message; }
+    const useKeys = keys.filter((k) => shared.includes(k)), abs = Number(tol) || 0, rel = (Number(relPct) || 0) / 100;
+    try {
+      result = mode === 'rows' ? compareReports(legacy, migrated, useKeys, abs, rel)
+        : compareAggregated(legacy, migrated, useKeys, abs, rel);
+    } catch (e) { error = e.message; }
   }
   const findings = result ? buildFindings(result) : [];
   const s = result?.summary;
@@ -142,8 +151,23 @@ function ComparisonTab() {
         )}
         {shared.length > 0 && (
           <div className="rmv-settings">
+            <div className="rmv-seg-ctl" role="radiogroup" aria-label="Compare">
+              {[['rows', 'Row by row'], ['totals', 'Totals per group']].map(([v, l]) => (
+                <button key={v} type="button" role="radio" aria-checked={mode === v}
+                        className={mode === v ? 'on' : ''}
+                        onClick={() => { setMode(v); if (v === 'totals') setKeys(keys.slice(0, 1)); else setKeys(detected.length ? detected : keys); }}>{l}</button>
+              ))}
+            </div>
+            <p className="rmv-note">
+              {mode === 'rows'
+                ? <>Detected keys: <strong>{detected.join(', ') || 'none unique'}</strong> - the smallest column set that identifies one row.{' '}
+                    {detected.length > 0 && detected.join() !== keys.join() && (
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => setKeys(detected)}>Use detected keys</button>
+                    )}</>
+                : 'Sums every numeric column (plus a row count) per group - use when the reports differ in detail, e.g. daily vs monthly.'}
+            </p>
             <fieldset>
-              <legend>Key columns</legend>
+              <legend>{mode === 'rows' ? 'Key columns' : 'Group by'}</legend>
               {shared.map((c) => (
                 <label key={c} className="rmv-check">
                   <input type="checkbox" checked={keys.includes(c)}
@@ -230,6 +254,32 @@ function ComparisonTab() {
             </div>
           )}
 
+          {result.profile?.length > 0 && (
+            <div className="rmv-panel">
+              <details className="rmv-check-list" open={result.profile.some((p) => p.flags)}>
+                <summary>Column profile - {result.profile.filter((p) => p.flags).length} column(s) changed</summary>
+                <p className="rmv-note">Blanks, distinct values and ranges per column - catches blank columns, new values
+                  like TEST and shifted ranges, even when rows can&apos;t be matched.</p>
+                <div className="rmv-scroll">
+                  <table className="rmv-table">
+                    <thead><tr>{['Column', 'Type', 'Blank %', 'Distinct', 'Change'].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+                    <tbody>
+                      {[...result.profile].sort((a, b) => (!a.flags) - (!b.flags)).map((p) => (
+                        <tr key={p.column}>
+                          <td>{p.column}</td>
+                          <td>{p.legacyType === p.migratedType ? p.legacyType : `${p.legacyType} -> ${p.migratedType}`}</td>
+                          <td>{p.legacyBlankPct} -&gt; {p.migratedBlankPct}</td>
+                          <td>{p.legacyDistinct} -&gt; {p.migratedDistinct}</td>
+                          <td className="rmv-suggest">{p.flags || 'no change'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            </div>
+          )}
+
           {!s.passed && (
             <div className="rmv-panel">
               <div className="rmv-panel-head">
@@ -259,6 +309,10 @@ function ComparisonTab() {
           )}
 
           <div className="rmv-actions">
+            <button type="button" className="btn btn-outline btn-sm"
+                    onClick={() => download('validation_report.html', toHTML(result, findings), 'text/html')}>
+              Download report (HTML)
+            </button>
             <button type="button" className="btn btn-outline btn-sm"
                     onClick={() => download('validation_report.md', toMarkdown(result, findings), 'text/markdown')}>
               Download report (Markdown)
