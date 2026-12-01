@@ -84,10 +84,11 @@ export function Hero() {
             <Image
               src="/first.jpg"
               alt="Srushti Mohire portrait"
-              width={280}
-              height={280}
+              width={360}
+              height={360}
               priority
-              style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 20%' }}
+              /* Zoom in on the person: crops out the ceiling and the banner text along the bottom. */
+              style={{ width: '100%', height: '100%', objectFit: 'cover', transform: 'scale(1.7)', transformOrigin: '54% 76%' }}
             />
           </div>
           <div className="hero-social">
