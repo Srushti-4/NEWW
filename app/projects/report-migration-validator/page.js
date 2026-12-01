@@ -19,13 +19,15 @@ const FINDS = [
   ['Text drift', 'Case and whitespace changes, kept apart from real data changes.'],
   ['Entitlements', 'Each role sees exactly its allowed rows - no leaks, nothing over-filtered.'],
   ['Totals', 'Report-level totals per measure, with the percentage change.'],
+  ['Schema drift', 'Dropped or renamed columns fail the run; renamed columns can be mapped and still compared.'],
+  ['Column profile', 'Blank columns, new values like TEST, shifted ranges and type changes - even when rows cannot be matched.'],
 ];
 
 const STEPS = [
   ['Load', 'Legacy and migrated reports from CSV, Excel or Databricks tables (SQL warehouse).'],
-  ['Compare', 'Full outer join on the report keys; numbers checked with a tolerance, text exactly.'],
-  ['Explain', 'Rule-based findings, plus an optional Claude review of likely root causes.'],
-  ['Gate', 'The CLI fails the build when reports differ, so it can block a bad release.'],
+  ['Compare', 'Keys detected automatically; full outer join row by row, or totals per group when the reports differ in detail (daily vs monthly).'],
+  ['Explain', 'Rule-based findings with a likely cause for every row, a what-to-check list, and an optional Claude review.'],
+  ['Gate', 'Batch-validate a whole migration from one config; the build fails when any report differs, with a shareable HTML report.'],
 ];
 
 const STACK = ['Python', 'pandas', 'PySpark', 'Databricks SQL', 'Delta Lake', 'Streamlit', 'Claude API', 'pytest', 'GitHub Actions'];
