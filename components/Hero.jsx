@@ -99,8 +99,8 @@ export function Hero() {
             <a href={CONFIG.kaggle} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm" aria-label="Kaggle profile">
               <Icon name="kaggle" size={14} /><span>Kaggle</span>
             </a>
-            <a href={CONFIG.github} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm" aria-label="GitHub profile">
-              <Icon name="github" size={14} /><span>GitHub</span>
+            <a href={`mailto:${CONFIG.email}`} className="btn btn-outline btn-sm" aria-label={`Email ${CONFIG.email}`}>
+              <Icon name="mail" size={14} /><span>Email</span>
             </a>
           </div>
         </div>
