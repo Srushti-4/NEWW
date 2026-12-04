@@ -2,13 +2,43 @@
 
 import { useMemo, useState } from 'react';
 import {
-  CHECKLIST, EXTRA, applyRename, compareAggregated, parseRename, suggestKeys, toHTML, MISMATCH, MISSING, SAMPLE_KEYS, STATUS_LABELS,
+  CHECKLIST, EXTRA, RULE_CHECKS, SAMPLE_RULES, applyRename, applyRules, parseRuleRows, compareAggregated, parseRename, suggestKeys, toHTML, MISMATCH, MISSING, SAMPLE_KEYS, STATUS_LABELS,
   buildFindings, checkEntitlements, columnsOf, compareReports, isNumericCol, issueCounts,
   makeReports, parseCSV, sampleEntitlementCase, toCSV, toMarkdown,
 } from '@/lib/validator';
 
 const STATUSES = [MISMATCH, MISSING, EXTRA];
 const SEV = { high: 'High', medium: 'Medium', info: 'Info' };
+const RULE_HINT = { not_null: '', unique: '', min: 'number', max: 'number', allowed: 'A, B, C', pattern: 'regex' };
+
+function RulesEditor({ rows, setRows, columns }) {
+  const update = (i, patch) => setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+  return (
+    <fieldset className="rmv-rules">
+      <legend>Data-quality rules</legend>
+      <p className="rmv-note">Checks the migrated report must pass on its own - a broken rule fails the run.</p>
+      {rows.map((r, i) => (
+        <div key={i} className="rmv-rule">
+          <select aria-label="Rule column" value={r.column} onChange={(e) => update(i, { column: e.target.value })}>
+            {!columns.includes(r.column) && <option value={r.column}>{r.column || 'column'}</option>}
+            {columns.map((c) => <option key={c}>{c}</option>)}
+          </select>
+          <select aria-label="Rule check" value={r.check} onChange={(e) => update(i, { check: e.target.value })}>
+            {RULE_CHECKS.map((c) => <option key={c}>{c}</option>)}
+          </select>
+          {RULE_HINT[r.check] && (
+            <input type="text" aria-label="Rule value" value={r.value} placeholder={RULE_HINT[r.check]}
+                   onChange={(e) => update(i, { value: e.target.value })} />
+          )}
+          <button type="button" className="btn btn-outline btn-sm" aria-label="Remove rule"
+                  onClick={() => setRows(rows.filter((_, j) => j !== i))}>×</button>
+        </div>
+      ))}
+      <button type="button" className="btn btn-outline btn-sm"
+              onClick={() => setRows([...rows, { column: columns[0] || '', check: 'not_null', value: '' }])}>+ Add rule</button>
+    </fieldset>
+  );
+}
 
 function download(name, text, type) {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -88,6 +118,7 @@ function ComparisonTab() {
   const [rename, setRename] = useState('');
   const [filter, setFilter] = useState(STATUSES);
   const [mode, setMode] = useState('rows');
+  const [ruleRows, setRuleRows] = useState(SAMPLE_RULES);
 
   const legacy = source === 'sample' ? sample.legacy : files.legacy?.rows;
   const rawMigrated = source === 'sample' ? sample.migrated : files.migrated?.rows;
@@ -115,12 +146,16 @@ function ComparisonTab() {
 
   const detected = useMemo(() => (legacy && migrated ? suggestKeys(legacy, migrated) : []), [legacy, migrated]);
 
+  let rules = [], ruleError = '';
+  try { rules = parseRuleRows(ruleRows); } catch (e) { ruleError = e.message; }
+
   let result = null, error = '';
   if (legacy && migrated && keys.length) {
     const useKeys = keys.filter((k) => shared.includes(k)), abs = Number(tol) || 0, rel = (Number(relPct) || 0) / 100;
     try {
       result = mode === 'rows' ? compareReports(legacy, migrated, useKeys, abs, rel)
         : compareAggregated(legacy, migrated, useKeys, abs, rel);
+      applyRules(result, migrated, rules, legacy);
     } catch (e) { error = e.message; }
   }
   const findings = result ? buildFindings(result) : [];
@@ -136,7 +171,7 @@ function ComparisonTab() {
           {[['sample', 'Sample sales report'], ['upload', 'Upload my CSVs']].map(([v, l]) => (
             <button key={v} type="button" role="radio" aria-checked={source === v}
                     className={source === v ? 'on' : ''}
-                    onClick={() => { setSource(v); if (v === 'sample') setKeys(SAMPLE_KEYS); }}>{l}</button>
+                    onClick={() => { setSource(v); setRuleRows(v === 'sample' ? SAMPLE_RULES : []); if (v === 'sample') setKeys(SAMPLE_KEYS); }}>{l}</button>
           ))}
         </div>
         {source === 'upload' && (
@@ -188,11 +223,13 @@ function ComparisonTab() {
                      onChange={(e) => setRename(e.target.value)} aria-describedby="rmv-rename-help" />
             </label>
             <p id="rmv-rename-help" className="rmv-note">Renamed columns: legacy=migrated, comma-separated.</p>
+            <RulesEditor rows={ruleRows} setRows={setRuleRows} columns={columnsOf(migrated)} />
           </div>
         )}
       </div>
 
       {renameError && <div className="rmv-banner rmv-fail" role="alert">{renameError}</div>}
+      {ruleError && <div className="rmv-banner rmv-fail" role="alert">{ruleError}</div>}
       {error && <div className="rmv-banner rmv-fail" role="alert">{error}</div>}
       {legacy && migrated && !keys.length && <div className="rmv-banner rmv-warn">Choose at least one key column.</div>}
 
@@ -203,11 +240,13 @@ function ComparisonTab() {
             {s.passed ? `all ${s.compared} keys match within tolerance.` : [
               s.compared - s.matched ? `${s.compared - s.matched} of ${s.compared} keys need attention` : '',
               s.columnsMissing.length ? `${s.columnsMissing.length} column(s) missing in migrated: ${s.columnsMissing.join(', ')}` : '',
+              s.rulesFailed ? `${s.rulesFailed} data-quality rule(s) broken` : '',
             ].filter(Boolean).join('; ') + '.'}
           </div>
           <div className="rmv-metrics">
             {[['Match rate', `${s.matchRate}%`], ['Matched', s.matched], ['Mismatched', s.mismatched],
-              ['Missing in migrated', s.missing], ['Extra in migrated', s.extra]].map(([l, v]) => (
+              ['Missing in migrated', s.missing], ['Extra in migrated', s.extra],
+              ...(result.ruleResults.length ? [['Rules failed', s.rulesFailed]] : [])].map(([l, v]) => (
               <div key={l} className="rmv-metric"><span>{l}</span><strong>{v}</strong></div>
             ))}
           </div>
@@ -240,9 +279,30 @@ function ComparisonTab() {
             </div>
           </div>
 
-          {!s.passed && <IssueChart result={result} />}
+          {result.ruleResults.length > 0 && (
+            <div className="rmv-panel">
+              <h4>Data-quality rules</h4>
+              <div className="rmv-scroll">
+                <table className="rmv-table">
+                  <thead><tr><th>Rule</th><th>Migrated</th><th>Legacy</th><th>Examples</th><th>Result</th></tr></thead>
+                  <tbody>
+                    {result.ruleResults.map((r) => (
+                      <tr key={r.rule}>
+                        <td>{r.rule}</td><td>{r.migratedViolations}</td><td>{r.legacyViolations ?? '-'}</td>
+                        <td>{r.examples}</td>
+                        <td><span className={`rmv-pill ${r.passed ? 'ok' : 'bad'}`}>{r.passed ? 'PASS' : 'FAIL'}</span></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="rmv-note">Violations per report; a rule broken only in the migrated report is a new problem.</p>
+            </div>
+          )}
 
-          {!s.passed && (
+          {s.compared !== s.matched && <IssueChart result={result} />}
+
+          {s.compared !== s.matched && (
             <div className="rmv-panel">
               <h4>What to check</h4>
               {[[MISMATCH, s.mismatched], [MISSING, s.missing], [EXTRA, s.extra]].filter(([, n]) => n).map(([st, n]) => (
@@ -280,7 +340,7 @@ function ComparisonTab() {
             </div>
           )}
 
-          {!s.passed && (
+          {s.compared !== s.matched && (
             <div className="rmv-panel">
               <div className="rmv-panel-head">
                 <h4>Rows to review ({visible.length})</h4>
@@ -317,7 +377,7 @@ function ComparisonTab() {
                     onClick={() => download('validation_report.md', toMarkdown(result, findings), 'text/markdown')}>
               Download report (Markdown)
             </button>
-            <button type="button" className="btn btn-outline btn-sm" disabled={s.passed}
+            <button type="button" className="btn btn-outline btn-sm" disabled={!result.issues.length}
                     onClick={() => download('rows_to_review.csv', toCSV(result.issues, cols), 'text/csv')}>
               Download rows to review (CSV)
             </button>

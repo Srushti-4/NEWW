@@ -109,3 +109,7 @@
 .rmv-check-list { border-top: 1px solid var(--border); padding: 0.5rem 0; font-size: 0.88rem; }
 .rmv-check-list summary { cursor: pointer; font-weight: 600; }
 .rmv-check-list ul { margin: 0.5rem 0 0 1.2rem; line-height: 1.6; color: var(--text2); }
+.rmv-settings fieldset.rmv-rules { flex-basis: 100%; flex-direction: column; align-items: flex-start; gap: 0.45rem; }
+.rmv-rules .rmv-note { margin: 0; }
+.rmv-rule { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.rmv-rule input[type="text"] { width: 10rem; }
