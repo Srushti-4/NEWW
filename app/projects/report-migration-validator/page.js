@@ -20,6 +20,7 @@ const FINDS = [
   ['Entitlements', 'Each role sees exactly its allowed rows - no leaks, nothing over-filtered.'],
   ['Totals', 'Report-level totals per measure, with the percentage change.'],
   ['Schema drift', 'Dropped or renamed columns fail the run; renamed columns can be mapped and still compared.'],
+  ['Data-quality rules', 'Checks the new report must pass on its own - revenue never negative, no blank regions, only known products.'],
   ['Column profile', 'Blank columns, new values like TEST, shifted ranges and type changes - even when rows cannot be matched.'],
 ];
 
