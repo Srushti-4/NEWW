@@ -15,9 +15,11 @@ export const metadata = {
 
 const FINDINGS = [
   ['Alignment wins', 'Euclidean alignment lifts CSP+LDA from 64.5% to 75.0% (p = 0.008) and the worst person from chance (51%) to 62% - using only unlabelled trials from the new person.'],
-  ['Mirroring helps without alignment', 'Hemisphere-mirror augmentation lifts CSP+LDA to 71.5% (p = 0.039) with no data at all from the new person - useful for pure zero-shot use.'],
-  ['Small beats deep here', 'EEGNet (69.5%) does not beat the classic methods with only 8 training people. CSP+LDA + EA is ~10x faster per trial with fewer weights.'],
-  ['Some people stay hard', 'Persons 2 and 5 stay at 51-63% with every method - the open problem for future work.'],
+  ['30 seconds is enough', 'Aligning with just 5 unlabelled warm-up trials already lifts CSP+LDA from 64.5% to 70.7% - most of the gain, with no calibration session.'],
+  ['It replicates', 'On a second dataset (PhysioNet, 20 people) alignment lifts CSP+LDA from 59.3% to 65.1% (p = 0.006), and adding my mirror idea gives the best score: 66.1% (p = 0.002).'],
+  ['Works across labs', 'A model trained on one dataset is at chance (52%) on another. With alignment it reaches 61% - alignment is what makes transfer between recording setups possible.'],
+  ['Mirroring for zero-shot', 'With no data at all from the new person, hemisphere-mirror augmentation lifts CSP+LDA from 64.5% to 71.5% (p = 0.039).'],
+  ['Small beats deep here', 'EEGNet + alignment (73.2%) does not beat CSP+LDA + alignment (75.0%) with only 8 training people, and CSP+LDA is ~5x faster with fewer weights.'],
 ];
 
 const STEPS = [
@@ -64,8 +66,8 @@ export default function EegBciPage() {
         <div className="rmv-section" id="demo">
           <h2>Interactive results</h2>
           <p>
-            Pick a person to see how each method decodes their brain signals when it has never seen them before.
-            Real results from 9 people in BCI Competition IV 2a (left vs right hand, chance = 50%).
+            Pick a dataset and a person to see how each method decodes their brain signals when it has never seen them
+            before. Real results, left vs right hand, chance = 50%.
           </p>
           <BciDemo />
         </div>
@@ -103,36 +105,81 @@ export default function EegBciPage() {
         </div>
 
         <div className="rmv-section">
-          <h2>Second dataset: does it hold up?</h2>
+          <h2>How long a warm-up does a new user need?</h2>
           <p>
-            I repeated everything on <strong>PhysioNet Motor Imagery</strong> (20 people, 64 electrodes, only ~45 trials
-            each). It is much harder - every method lands at 58-61% - and at first <strong>alignment stopped working</strong>{' '}
-            (58.0% to 58.2%).
-          </p>
-          <p>
-            I tested two explanations. Shrinking the alignment estimate barely helped (59.2%), so too few trials was not
-            the cause. Keeping only the <strong>21 electrodes over the motor cortex</strong> did: whitening all 64 channels
-            was amplifying noise from electrodes that carry no hand-imagery signal.
+            Alignment needs some unlabelled EEG from the new person. I aligned each held-out person using only their
+            first <em>N</em> trials and scored the trials after that.
           </p>
           <div className="bci-table-wrap">
             <table className="bci-table">
-              <thead><tr><th>PhysioNet, 20 people</th><th>All 64 channels</th><th>21 motor channels</th></tr></thead>
+              <thead><tr><th>CSP+LDA + alignment</th><th>no alignment</th><th>5 trials</th><th>20 trials</th><th>all trials</th></tr></thead>
               <tbody>
-                <tr><td>CSP+LDA</td><td>58.0%</td><td>59.3%</td></tr>
-                <tr><td>CSP+LDA + alignment</td><td>58.2%</td><td><strong>63.2%</strong></td></tr>
-                <tr><td>CSP+LDA + mirror</td><td>60.7%</td><td>61.9%</td></tr>
-                <tr><td>TS+LR + mirror + alignment</td><td>58.7%</td><td><strong>63.4%</strong></td></tr>
+                <tr><td>BCI IV 2a (9 people)</td><td>64.5%</td><td><strong>70.7%</strong></td><td>71.6%</td><td>75.4%</td></tr>
+                <tr><td>PhysioNet (20 people)</td><td>59.3%</td><td><strong>64.0%</strong></td><td>66.4%</td><td>66.6%</td></tr>
               </tbody>
             </table>
           </div>
           <p>
-            Honest result: the same methods help on both datasets, but with 20 people the PhysioNet gains are not yet
-            statistically significant (p = 0.08). The 109-person run is the real test.
+            <strong>About 30 seconds of unlabelled EEG recovers most of the gain</strong> - a short warm-up instead of a
+            labelled calibration session.
+          </p>
+        </div>
+
+        <div className="rmv-section">
+          <h2>Second dataset: does it hold up?</h2>
+          <p>
+            I repeated everything on <strong>PhysioNet Motor Imagery</strong> - a different lab and amplifier, with only
+            ~45 trials per person - using the 21 electrodes over the motor cortex. Click <em>PhysioNet</em> in the demo
+            above to explore each person.
+          </p>
+          <div className="bci-table-wrap">
+            <table className="bci-table">
+              <thead><tr><th>PhysioNet, 20 people</th><th>Accuracy</th><th>vs CSP+LDA</th><th>p</th></tr></thead>
+              <tbody>
+                <tr><td>CSP+LDA + mirror + alignment</td><td><strong>66.1%</strong></td><td>+6.8</td><td>0.002</td></tr>
+                <tr><td>CSP+LDA + alignment</td><td>65.1%</td><td>+5.8</td><td>0.006</td></tr>
+                <tr><td>CSP+LDA + mirror</td><td>61.9%</td><td>+2.6</td><td>0.170</td></tr>
+                <tr><td>CSP+LDA</td><td>59.3%</td><td>-</td><td>-</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            The result replicates, and here - with few trials per person - <strong>mirroring adds on top of
+            alignment</strong>. The run on all 109 PhysioNet people is in progress.
           </p>
           <figure className="bci-fig">
             <img src="/projects/eeg-bci/physionet-motor.png" alt="PhysioNet accuracy per method using only motor-cortex electrodes" loading="lazy" />
             <figcaption>PhysioNet with the 21 motor electrodes: mean ± std across 20 held-out people.</figcaption>
           </figure>
+        </div>
+
+        <div className="rmv-section">
+          <h2>Train in one lab, test in another</h2>
+          <p>
+            The hardest test: train on one dataset and decode people from the other - different lab, amplifier, cap
+            and population - using the 22 electrodes both share.
+          </p>
+          <div className="bci-table-wrap">
+            <table className="bci-table">
+              <thead><tr><th>CSP+LDA</th><th>no alignment</th><th>alignment</th><th>+ mirror</th></tr></thead>
+              <tbody>
+                <tr><td>PhysioNet → BCI IV 2a</td><td>52.4%</td><td>61.3%</td><td><strong>61.4%</strong></td></tr>
+                <tr><td>BCI IV 2a → PhysioNet</td><td>48.2%</td><td>54.4%</td><td><strong>55.4%</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Without alignment the model is at chance in the other lab; alignment is what makes the transfer work.</p>
+        </div>
+
+        <div className="rmv-section">
+          <h2>A bug I caught</h2>
+          <p>
+            While adding the warm-up test, a sanity check did not match the stored benchmark. The cause: a numerical
+            floor on eigenvalues was fixed at 1e-10, but EEG in volts has covariance eigenvalues near 1e-12 - so
+            alignment was silently switched off in some runs. The unit tests used unit-scale synthetic data and missed it.
+            I made the floor relative, added a test at real EEG scale, and re-ran every affected experiment. The headline
+            BCI IV 2a result reproduced exactly; the corrected PhysioNet results turned out <em>stronger</em>.
+          </p>
         </div>
 
         <div className="rmv-section">
@@ -148,6 +195,16 @@ pip install -r requirements.txt
 pytest                                          # offline tests, synthetic EEG
 python scripts/run_baselines.py --synthetic     # whole pipeline, no download
 python scripts/run_baselines.py --dataset BNCI2014_001 --subjects 1-9`}</code></pre>
+        </div>
+
+        <div className="rmv-section">
+          <h2>If I had more time</h2>
+          <ul className="bci-list">
+            <li>Online, adaptive alignment that updates trial by trial during use, instead of a warm-up recording.</li>
+            <li>Methods for the people every decoder fails on (BCI IV 2a persons 2 and 5) - possibly a different mental strategy.</li>
+            <li>Pre-training a network on many datasets at once, then aligning to each new user.</li>
+            <li>A real-time demo with a consumer headset.</li>
+          </ul>
         </div>
 
         <div className="rmv-cta">

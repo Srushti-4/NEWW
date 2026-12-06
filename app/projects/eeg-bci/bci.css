@@ -29,3 +29,4 @@
 .bci-table th, .bci-table td { padding: 0.45rem 0.9rem; border-bottom: 1px solid var(--border, rgba(148, 163, 184, 0.3)); text-align: left; }
 .bci-table th { font-weight: 600; }
 .bci-table td:not(:first-child), .bci-table th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.bci-list { margin: 0.4rem 0 0; padding-left: 1.2rem; line-height: 1.7; }
