@@ -23,11 +23,19 @@ const rank = (c) => (/professional|advanced/i.test(c.name) ? 0 : /associate|core
 const shortCert = (name) => name.replace(/^Databricks Certified /, '').replace(/^SnowPro /, 'SnowPro ');
 
 // Résumé-only entry (not a card on the homepage), listed third: after the two featured projects.
+const SITE = 'https://srushtimohire.com';
 const PORTFOLIO = {
   title: 'Personal Portfolio Website',
+  live: '/',
   stack: ['Next.js', 'React', 'JavaScript', 'CSS', 'Vercel'],
   resume: 'srushtimohire.com - responsive portfolio with live project demos, dark mode and SEO; deployed on Vercel.',
 };
+// Project titles link to the live page on the site, or to the code if there is none.
+const link = (p) => (p.live ? SITE + p.live : p.code || '');
+
+// Résumé-only addition to the current role: the validator is a personal project built for this work.
+const VALIDATOR_POINT = 'Built an open-source validator (personal project) that checks migrated reports row by row and tests row-level entitlements';
+
 const RESUME_PROJECTS = [...PROJECTS.slice(0, 2), PORTFOLIO, ...PROJECTS.slice(2)];
 
 export default function ResumePage() {
@@ -43,7 +51,7 @@ export default function ResumePage() {
         <h1 className="rp-name">Srushti Mohire</h1>
         <p className="rp-title">Databricks Engineer | System Associate, Infosys</p>
         <p className="rp-contact">
-          Bengaluru, Karnataka, India | {CONFIG.email} | {strip(CONFIG.linkedin)} | {strip(CONFIG.github)}
+          Bengaluru, India | {CONFIG.email} | <a href={SITE}>srushtimohire.com</a> | <a href={CONFIG.linkedin}>{strip(CONFIG.linkedin)}</a> | <a href={CONFIG.github}>{strip(CONFIG.github)}</a>
         </p>
       </header>
 
@@ -72,6 +80,7 @@ export default function ResumePage() {
               {e.points?.length > 0 && (
                 <ul className="rp-list">
                   {e.points.map((pt) => <li key={pt}>{pt}</li>)}
+                  {e.current && <li>{VALIDATOR_POINT}</li>}
                 </ul>
               )}
             </div>
@@ -83,7 +92,7 @@ export default function ResumePage() {
         <h2 className="rp-heading">Projects</h2>
         {RESUME_PROJECTS.map((p) => (
           <div className="rp-entry" key={p.title}>
-            <p className="rp-line"><strong>{p.title}</strong> | {p.stack.join(', ')}</p>
+            <p className="rp-line"><strong>{link(p) ? <a href={link(p)}>{p.title}</a> : p.title}</strong> | {p.stack.join(', ')}</p>
             <ul className="rp-list"><li>{p.resume || p.desc}</li></ul>
           </div>
         ))}
