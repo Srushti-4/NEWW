@@ -16,7 +16,7 @@ export const metadata = {
 const FINDINGS = [
   ['Alignment wins', 'Euclidean alignment lifts CSP+LDA from 64.5% to 75.0% (p = 0.008) and the worst person from chance (51%) to 62% - using only unlabelled trials from the new person.'],
   ['30 seconds is enough', 'Aligning with just 5 unlabelled warm-up trials already lifts CSP+LDA from 64.5% to 70.7% - most of the gain, with no calibration session.'],
-  ['It replicates', 'On a second dataset (PhysioNet, 20 people) alignment lifts CSP+LDA from 59.3% to 65.1% (p = 0.006), and adding my mirror idea gives the best score: 66.1% (p = 0.002).'],
+  ['It replicates', 'On a second dataset (PhysioNet, 20 people) alignment lifts CSP+LDA from 58.0% to 67.3% (p = 0.001). With only the 21 motor electrodes, adding my mirror idea helps on top: 66.1% (p = 0.002).'],
   ['Works across labs', 'A model trained on one dataset is at chance (52%) on another. With alignment it reaches 61% - alignment is what makes transfer between recording setups possible.'],
   ['Mirroring for zero-shot', 'With no data at all from the new person, hemisphere-mirror augmentation lifts CSP+LDA from 64.5% to 71.5% (p = 0.039).'],
   ['Small beats deep here', 'EEGNet + alignment (73.2%) does not beat CSP+LDA + alignment (75.0%) with only 8 training people, and CSP+LDA is ~5x faster with fewer weights.'],
@@ -129,22 +129,24 @@ export default function EegBciPage() {
           <h2>Second dataset: does it hold up?</h2>
           <p>
             I repeated everything on <strong>PhysioNet Motor Imagery</strong> - a different lab and amplifier, with only
-            ~45 trials per person - using the 21 electrodes over the motor cortex. Click <em>PhysioNet</em> in the demo
-            above to explore each person.
+            ~45 trials per person - once with all 64 electrodes and once with only the 21 over the motor cortex. Click
+            <em>PhysioNet</em> in the demo above to explore each person (21-electrode version).
           </p>
           <div className="bci-table-wrap">
             <table className="bci-table">
-              <thead><tr><th>PhysioNet, 20 people</th><th>Accuracy</th><th>vs CSP+LDA</th><th>p</th></tr></thead>
+              <thead><tr><th>PhysioNet, 20 people</th><th>All 64 electrodes</th><th>21 motor electrodes</th></tr></thead>
               <tbody>
-                <tr><td>CSP+LDA + mirror + alignment</td><td><strong>66.1%</strong></td><td>+6.8</td><td>0.002</td></tr>
-                <tr><td>CSP+LDA + alignment</td><td>65.1%</td><td>+5.8</td><td>0.006</td></tr>
-                <tr><td>CSP+LDA + mirror</td><td>61.9%</td><td>+2.6</td><td>0.170</td></tr>
-                <tr><td>CSP+LDA</td><td>59.3%</td><td>-</td><td>-</td></tr>
+                <tr><td>CSP+LDA</td><td>58.0%</td><td>59.3%</td></tr>
+                <tr><td>CSP+LDA + alignment</td><td><strong>67.3%</strong> (p = 0.001)</td><td>65.1% (p = 0.006)</td></tr>
+                <tr><td>CSP+LDA + mirror</td><td>60.7%</td><td>61.9%</td></tr>
+                <tr><td>CSP+LDA + mirror + alignment</td><td>64.2%</td><td><strong>66.1%</strong> (p = 0.002)</td></tr>
+                <tr><td>Model size (weights)</td><td>8,199</td><td>889</td></tr>
               </tbody>
             </table>
           </div>
           <p>
-            The result replicates, and here - with few trials per person - <strong>mirroring adds on top of
+            <strong>The result replicates</strong>: alignment gives a significant gain with either electrode set, and is
+            best with all 64. With the 21 motor electrodes - a 9x smaller model - <strong>mirroring adds on top of
             alignment</strong>. The run on all 109 PhysioNet people is in progress.
           </p>
           <figure className="bci-fig">
