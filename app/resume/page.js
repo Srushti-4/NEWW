@@ -76,9 +76,15 @@ export default function ResumePage() {
         {PROJECTS.map((p) => (
           <div className="rp-entry" key={p.title}>
             <p className="rp-line"><strong>{p.title}</strong> | {p.stack.join(', ')}</p>
-            <ul className="rp-list"><li>{p.desc}</li></ul>
+            <ul className="rp-list"><li>{p.resume || p.desc}</li></ul>
           </div>
         ))}
+        <div className="rp-entry">
+          <p className="rp-line"><strong>Personal Portfolio Website</strong> | Next.js, React, JavaScript, CSS, Vercel</p>
+          <ul className="rp-list">
+            <li>srushtimohire.com - responsive portfolio with live project demos, dark mode and SEO; deployed on Vercel.</li>
+          </ul>
+        </div>
       </section>
 
       <section className="rp-section">

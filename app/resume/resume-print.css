@@ -17,7 +17,7 @@
 .rp-title { font-size: 11pt; color: #1f3f8a; font-weight: 600; margin-top: 1pt !important; }
 .rp-contact { font-size: 9.5pt; color: #333; margin-top: 2pt !important; }
 
-.resume-page section.rp-section { margin: 5pt 0 0; padding: 0; }
+.resume-page section.rp-section { margin: 4pt 0 0; padding: 0; }
 .rp-heading {
   font-size: 11pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6pt;
   color: #1f3f8a; border-bottom: 0.75pt solid #9aa8c7; padding-bottom: 1pt; margin: 0 0 3pt;
@@ -39,7 +39,7 @@
 @media print {
   html, body { background: #fff !important; }
   body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  @page { margin: 0.4in 0.45in; size: A4; }
+  @page { margin: 0.3in 0.45in; size: A4; }
   .resume-page { padding: 0; max-width: none; }
   .resume-page footer.rp-footer { display: none; }
   .resume-page section.rp-section, .rp-entry { break-inside: avoid; page-break-inside: avoid; }
