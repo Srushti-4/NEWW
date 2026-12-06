@@ -16,3 +16,16 @@
 .bci-fig img { width: 100%; max-width: 760px; height: auto; border-radius: 8px; background: #fff; border: 1px solid rgba(148, 163, 184, 0.3); }
 .bci-fig figcaption { font-size: 0.82rem; color: var(--text-muted, #64748b); margin-top: 0.4rem; }
 @media (max-width: 560px) { .bci-row { grid-template-columns: 7rem 1fr 3.2rem; font-size: 0.78rem; } }
+.bci-signal { margin-top: 1.4rem; padding-top: 1.1rem; border-top: 1px solid var(--border, rgba(148, 163, 184, 0.3)); }
+.bci-signal h3 { font-size: 1rem; margin: 0 0 0.4rem; }
+.bci-psd-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+.bci-psd { width: 100%; max-width: 380px; height: auto; }
+.bci-psd .bci-mu { fill: rgba(31, 95, 191, 0.08); }
+.bci-psd .bci-ax { font-size: 9px; fill: currentColor; opacity: 0.65; }
+.bci-psd .bci-ch { font-size: 10px; font-weight: 600; fill: currentColor; }
+.bci-psd .bci-axis { stroke: currentColor; opacity: 0.3; }
+.bci-table-wrap { overflow-x: auto; margin: 0.5rem 0 1rem; }
+.bci-table { border-collapse: collapse; font-size: 0.9rem; min-width: 420px; }
+.bci-table th, .bci-table td { padding: 0.45rem 0.9rem; border-bottom: 1px solid var(--border, rgba(148, 163, 184, 0.3)); text-align: left; }
+.bci-table th { font-weight: 600; }
+.bci-table td:not(:first-child), .bci-table th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }

@@ -21,7 +21,7 @@ const FINDINGS = [
 ];
 
 const STEPS = [
-  ['Load', 'Public EEG from BCI Competition IV 2a and PhysioNet via MOABB; 8-30 Hz band, 0.5-2.5 s after the cue, 128 Hz.'],
+  ['Load', 'Public EEG from BCI Competition IV 2a and PhysioNet via MOABB; 8-30 Hz band, 0.5-2.5 s after the cue, 128 Hz; optionally only the motor-cortex electrodes.'],
   ['Hold one person out', 'Train on everyone else, test on the held-out person, repeat for every person. A check on every fold proves no test labels leak into training.'],
   ['Adapt without labels', 'Euclidean alignment whitens each person by their own average covariance; mirror augmentation swaps left/right electrodes and labels to double the training data.'],
   ['Compare fairly', 'CSP+LDA, Riemannian tangent space + LR and EEGNet, with paired Wilcoxon tests, worst-person accuracy, model size and speed.'],
@@ -51,6 +51,9 @@ export default function EegBciPage() {
           </p>
           <div className="rmv-hero-btns">
             <a href="#demo" className="btn btn-primary">Explore the results</a>
+            <a href="/projects/eeg-bci/writeup.pdf" target="_blank" rel="noopener noreferrer" className="btn btn-outline">
+              Read the 2-page write-up (PDF)
+            </a>
             <a href={REPO} target="_blank" rel="noopener noreferrer" className="btn btn-outline">
               <Icon name="github" size={15} /> Source on GitHub
             </a>
@@ -96,6 +99,39 @@ export default function EegBciPage() {
           <figure className="bci-fig">
             <img src="/projects/eeg-bci/psd.png" alt="Power spectrum at C3, Cz and C4 for left vs right hand imagery" loading="lazy" />
             <figcaption>Sanity check on the raw data: imagining the right hand lowers mu-band (8-12 Hz) power over the left motor cortex (C3).</figcaption>
+          </figure>
+        </div>
+
+        <div className="rmv-section">
+          <h2>Second dataset: does it hold up?</h2>
+          <p>
+            I repeated everything on <strong>PhysioNet Motor Imagery</strong> (20 people, 64 electrodes, only ~45 trials
+            each). It is much harder - every method lands at 58-61% - and at first <strong>alignment stopped working</strong>{' '}
+            (58.0% to 58.2%).
+          </p>
+          <p>
+            I tested two explanations. Shrinking the alignment estimate barely helped (59.2%), so too few trials was not
+            the cause. Keeping only the <strong>21 electrodes over the motor cortex</strong> did: whitening all 64 channels
+            was amplifying noise from electrodes that carry no hand-imagery signal.
+          </p>
+          <div className="bci-table-wrap">
+            <table className="bci-table">
+              <thead><tr><th>PhysioNet, 20 people</th><th>All 64 channels</th><th>21 motor channels</th></tr></thead>
+              <tbody>
+                <tr><td>CSP+LDA</td><td>58.0%</td><td>59.3%</td></tr>
+                <tr><td>CSP+LDA + alignment</td><td>58.2%</td><td><strong>63.2%</strong></td></tr>
+                <tr><td>CSP+LDA + mirror</td><td>60.7%</td><td>61.9%</td></tr>
+                <tr><td>TS+LR + mirror + alignment</td><td>58.7%</td><td><strong>63.4%</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Honest result: the same methods help on both datasets, but with 20 people the PhysioNet gains are not yet
+            statistically significant (p = 0.08). The 109-person run is the real test.
+          </p>
+          <figure className="bci-fig">
+            <img src="/projects/eeg-bci/physionet-motor.png" alt="PhysioNet accuracy per method using only motor-cortex electrodes" loading="lazy" />
+            <figcaption>PhysioNet with the 21 motor electrodes: mean ± std across 20 held-out people.</figcaption>
           </figure>
         </div>
 
