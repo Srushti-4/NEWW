@@ -16,7 +16,7 @@ export const metadata = {
 const FINDINGS = [
   ['Alignment wins', 'Euclidean alignment lifts CSP+LDA from 64.5% to 75.0% (p = 0.008) and the worst person from chance (51%) to 62% - using only unlabelled trials from the new person.'],
   ['30 seconds is enough', 'Aligning with just 5 unlabelled warm-up trials already lifts CSP+LDA from 64.5% to 70.7% - most of the gain, with no calibration session.'],
-  ['It replicates', 'On a second dataset (PhysioNet, 20 people) alignment lifts CSP+LDA from 58.0% to 67.3% (p = 0.001). With only the 21 motor electrodes, adding my mirror idea helps on top: 66.1% (p = 0.002).'],
+  ['It holds on 109 people', 'On all 109 people of a second dataset (PhysioNet) alignment lifts CSP+LDA from 61.7% to 68.9% (p = 5e-12) - 82 of 109 people improve.'],
   ['Works across labs', 'A model trained on one dataset is at chance (52%) on another. With alignment it reaches 61% - alignment is what makes transfer between recording setups possible.'],
   ['Mirroring for zero-shot', 'With no data at all from the new person, hemisphere-mirror augmentation lifts CSP+LDA from 64.5% to 71.5% (p = 0.039).'],
   ['Small beats deep here', 'EEGNet + alignment (73.2%) does not beat CSP+LDA + alignment (75.0%) with only 8 training people, and CSP+LDA is ~5x faster with fewer weights.'],
@@ -147,8 +147,17 @@ export default function EegBciPage() {
           <p>
             <strong>The result replicates</strong>: alignment gives a significant gain with either electrode set, and is
             best with all 64. With the 21 motor electrodes - a 9x smaller model - <strong>mirroring adds on top of
-            alignment</strong>. The run on all 109 PhysioNet people is in progress.
+            alignment</strong>.
           </p>
+          <p>
+            Finally I ran the main comparison on <strong>all 109 PhysioNet people</strong> (21 motor electrodes):
+            alignment lifts CSP+LDA from <strong>61.7% to 68.9%</strong> (p = 5 × 10<sup>-12</sup>), and
+            <strong>82 of 109 people improve</strong>.
+          </p>
+          <figure className="bci-fig">
+            <img src="/projects/eeg-bci/physionet109.png" alt="Accuracy on all 109 PhysioNet people per method" loading="lazy" />
+            <figcaption>All 109 PhysioNet people, 21 motor electrodes: mean ± std across held-out people.</figcaption>
+          </figure>
           <figure className="bci-fig">
             <img src="/projects/eeg-bci/physionet-motor.png" alt="PhysioNet accuracy per method using only motor-cortex electrodes" loading="lazy" />
             <figcaption>PhysioNet with the 21 motor electrodes: mean ± std across 20 held-out people.</figcaption>
