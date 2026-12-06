@@ -22,6 +22,14 @@ const strip = (url) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''
 const rank = (c) => (/professional|advanced/i.test(c.name) ? 0 : /associate|core/i.test(c.name) ? 1 : 2);
 const shortCert = (name) => name.replace(/^Databricks Certified /, '').replace(/^SnowPro /, 'SnowPro ');
 
+// Résumé-only entry (not a card on the homepage), listed third: after the two featured projects.
+const PORTFOLIO = {
+  title: 'Personal Portfolio Website',
+  stack: ['Next.js', 'React', 'JavaScript', 'CSS', 'Vercel'],
+  resume: 'srushtimohire.com - responsive portfolio with live project demos, dark mode and SEO; deployed on Vercel.',
+};
+const RESUME_PROJECTS = [...PROJECTS.slice(0, 2), PORTFOLIO, ...PROJECTS.slice(2)];
+
 export default function ResumePage() {
   const certs = [...CERTS].sort((a, b) => rank(a) - rank(b));
   const byIssuer = ['Databricks', 'Snowflake'].map((issuer) => [
@@ -73,18 +81,12 @@ export default function ResumePage() {
 
       <section className="rp-section">
         <h2 className="rp-heading">Projects</h2>
-        {PROJECTS.map((p) => (
+        {RESUME_PROJECTS.map((p) => (
           <div className="rp-entry" key={p.title}>
             <p className="rp-line"><strong>{p.title}</strong> | {p.stack.join(', ')}</p>
             <ul className="rp-list"><li>{p.resume || p.desc}</li></ul>
           </div>
         ))}
-        <div className="rp-entry">
-          <p className="rp-line"><strong>Personal Portfolio Website</strong> | Next.js, React, JavaScript, CSS, Vercel</p>
-          <ul className="rp-list">
-            <li>srushtimohire.com - responsive portfolio with live project demos, dark mode and SEO; deployed on Vercel.</li>
-          </ul>
-        </div>
       </section>
 
       <section className="rp-section">
