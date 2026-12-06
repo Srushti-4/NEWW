@@ -30,3 +30,7 @@
 .bci-table th { font-weight: 600; }
 .bci-table td:not(:first-child), .bci-table th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
 .bci-list { margin: 0.4rem 0 0; padding-left: 1.2rem; line-height: 1.7; }
+.bci-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.8rem; margin-top: 1.4rem; }
+.bci-stat { padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.bci-stat strong { font-size: 1.9rem; line-height: 1.1; color: var(--accent); }
+.bci-stat span { font-size: 0.85rem; color: var(--text-muted, #64748b); line-height: 1.4; }

@@ -29,6 +29,12 @@ const STEPS = [
   ['Compare fairly', 'CSP+LDA, Riemannian tangent space + LR and EEGNet, with paired Wilcoxon tests, worst-person accuracy, model size and speed.'],
 ];
 
+const STATS = [
+  ['75.0%', 'accuracy on a brand-new person, no calibration (BCI IV 2a, up from 64.5%)'],
+  ['+7.2 pts', 'on all 109 people of a second dataset (p = 5 × 10⁻¹²)'],
+  ['~30 s', 'of unlabelled warm-up EEG recovers most of the gain'],
+];
+
 const STACK = ['Python', 'MNE', 'MOABB', 'pyRiemann', 'scikit-learn', 'PyTorch', 'SciPy', 'pytest'];
 
 export default function EegBciPage() {
@@ -61,6 +67,23 @@ export default function EegBciPage() {
             </a>
           </div>
           <div className="proj-stack">{STACK.map((s) => <span key={s} className="tag">{s}</span>)}</div>
+          <div className="bci-stats">
+            {STATS.map(([big, label]) => (
+              <div key={label} className="card bci-stat"><strong>{big}</strong><span>{label}</span></div>
+            ))}
+          </div>
+        </div>
+
+        <div className="rmv-section">
+          <h2>The idea in one picture</h2>
+          <figure className="bci-fig">
+            <img src="/projects/eeg-bci/alignment_picture.png" alt="Brain-signal trials of 9 people: separate clusters before alignment, one shared centre after" loading="lazy" />
+            <figcaption>
+              Every dot is one trial of brain signals. Before alignment each person forms their own cluster, so a
+              decoder trained on others meets a newcomer somewhere it has never seen. After alignment - using only
+              unlabelled EEG - everyone shares one centre.
+            </figcaption>
+          </figure>
         </div>
 
         <div className="rmv-section" id="demo">
@@ -152,11 +175,23 @@ export default function EegBciPage() {
           <p>
             Finally I ran the main comparison on <strong>all 109 PhysioNet people</strong> (21 motor electrodes):
             alignment lifts CSP+LDA from <strong>61.7% to 68.9%</strong> (p = 5 × 10<sup>-12</sup>), and
-            <strong>82 of 109 people improve</strong>.
+            <strong>82 of 109 people improve</strong>. Mirroring adds nothing at this scale (69.0% with alignment +
+            mirror): with 108 training people there is already enough variety. It helps when training data is
+            scarce - 9 people, or only a few trials per person.
           </p>
           <figure className="bci-fig">
             <img src="/projects/eeg-bci/physionet109.png" alt="Accuracy on all 109 PhysioNet people per method" loading="lazy" />
             <figcaption>All 109 PhysioNet people, 21 motor electrodes: mean ± std across held-out people.</figcaption>
+          </figure>
+          <p>
+            <strong>Who does it fail?</strong> 82 people improve, 11 are unchanged and 16 get worse. The gain does not
+            depend on how unusual a person&apos;s signals are, their starting accuracy, or their mu-rhythm strength - it
+            is broad. The 16 lose about 6 points on average, which is within the noise of a 45-trial test (about ±7
+            points per person).
+          </p>
+          <figure className="bci-fig">
+            <img src="/projects/eeg-bci/who_benefits.png" alt="Gain from alignment per person against signal difference and baseline accuracy" loading="lazy" />
+            <figcaption>Each dot is one of 109 people; blue = improved, orange = worse.</figcaption>
           </figure>
           <figure className="bci-fig">
             <img src="/projects/eeg-bci/physionet-motor.png" alt="PhysioNet accuracy per method using only motor-cortex electrodes" loading="lazy" />
