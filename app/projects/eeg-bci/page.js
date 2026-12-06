@@ -77,8 +77,8 @@ export default function EegBciPage() {
         <div className="rmv-section">
           <h2>The idea in one picture</h2>
           <figure className="bci-fig">
-            <img src="/projects/eeg-bci/alignment_picture.png" alt="Brain-signal trials of 9 people: separate clusters before alignment, one shared centre after" loading="lazy" />
-            <figcaption>
+            <a href="/projects/eeg-bci/alignment_picture.png" target="_blank" rel="noopener noreferrer"><img src="/projects/eeg-bci/alignment_picture.png" width={1300} height={572} alt="Brain-signal trials of 9 people: separate clusters before alignment, one shared centre after" loading="lazy" /></a>
+            <figcaption><span className="bci-zoom">Tap the chart to enlarge. </span>
               Every dot is one trial of brain signals. Before alignment each person forms their own cluster, so a
               decoder trained on others meets a newcomer somewhere it has never seen. After alignment - using only
               unlabelled EEG - everyone shares one centre.
@@ -118,12 +118,12 @@ export default function EegBciPage() {
         <div className="rmv-section">
           <h2>All methods compared</h2>
           <figure className="bci-fig">
-            <img src="/projects/eeg-bci/comparison.png" alt="Accuracy on an unseen person for each method, with the worst person marked" loading="lazy" />
-            <figcaption>Mean ± std across 9 held-out people; the black tick is the worst person.</figcaption>
+            <a href="/projects/eeg-bci/comparison.png" target="_blank" rel="noopener noreferrer"><img src="/projects/eeg-bci/comparison.png" width={1040} height={702} alt="Accuracy on an unseen person for each method, with the worst person marked" loading="lazy" /></a>
+            <figcaption><span className="bci-zoom">Tap the chart to enlarge. </span>Mean ± std across 9 held-out people; the black tick is the worst person.</figcaption>
           </figure>
           <figure className="bci-fig">
-            <img src="/projects/eeg-bci/psd.png" alt="Power spectrum at C3, Cz and C4 for left vs right hand imagery" loading="lazy" />
-            <figcaption>Sanity check on the raw data: imagining the right hand lowers mu-band (8-12 Hz) power over the left motor cortex (C3).</figcaption>
+            <a href="/projects/eeg-bci/psd.png" target="_blank" rel="noopener noreferrer"><img src="/projects/eeg-bci/psd.png" width={1560} height={416} alt="Power spectrum at C3, Cz and C4 for left vs right hand imagery" loading="lazy" /></a>
+            <figcaption><span className="bci-zoom">Tap the chart to enlarge. </span>Sanity check on the raw data: imagining the right hand lowers mu-band (8-12 Hz) power over the left motor cortex (C3).</figcaption>
           </figure>
         </div>
 
@@ -180,8 +180,8 @@ export default function EegBciPage() {
             scarce - 9 people, or only a few trials per person.
           </p>
           <figure className="bci-fig">
-            <img src="/projects/eeg-bci/physionet109.png" alt="Accuracy on all 109 PhysioNet people per method" loading="lazy" />
-            <figcaption>All 109 PhysioNet people, 21 motor electrodes: mean ± std across held-out people.</figcaption>
+            <a href="/projects/eeg-bci/physionet109.png" target="_blank" rel="noopener noreferrer"><img src="/projects/eeg-bci/physionet109.png" width={1040} height={374} alt="Accuracy on all 109 PhysioNet people per method" loading="lazy" /></a>
+            <figcaption><span className="bci-zoom">Tap the chart to enlarge. </span>All 109 PhysioNet people, 21 motor electrodes: mean ± std across held-out people.</figcaption>
           </figure>
           <p>
             <strong>Who does it fail?</strong> 82 people improve, 11 are unchanged and 16 get worse. The gain does not
@@ -190,12 +190,12 @@ export default function EegBciPage() {
             points per person).
           </p>
           <figure className="bci-fig">
-            <img src="/projects/eeg-bci/who_benefits.png" alt="Gain from alignment per person against signal difference and baseline accuracy" loading="lazy" />
-            <figcaption>Each dot is one of 109 people; blue = improved, orange = worse.</figcaption>
+            <a href="/projects/eeg-bci/who_benefits.png" target="_blank" rel="noopener noreferrer"><img src="/projects/eeg-bci/who_benefits.png" width={1170} height={468} alt="Gain from alignment per person against signal difference and baseline accuracy" loading="lazy" /></a>
+            <figcaption><span className="bci-zoom">Tap the chart to enlarge. </span>Each dot is one of 109 people; blue = improved, orange = worse.</figcaption>
           </figure>
           <figure className="bci-fig">
-            <img src="/projects/eeg-bci/physionet-motor.png" alt="PhysioNet accuracy per method using only motor-cortex electrodes" loading="lazy" />
-            <figcaption>PhysioNet with the 21 motor electrodes: mean ± std across 20 held-out people.</figcaption>
+            <a href="/projects/eeg-bci/physionet-motor.png" target="_blank" rel="noopener noreferrer"><img src="/projects/eeg-bci/physionet-motor.png" width={1040} height={702} alt="PhysioNet accuracy per method using only motor-cortex electrodes" loading="lazy" /></a>
+            <figcaption><span className="bci-zoom">Tap the chart to enlarge. </span>PhysioNet with the 21 motor electrodes: mean ± std across 20 held-out people.</figcaption>
           </figure>
         </div>
 
