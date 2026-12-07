@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import {
   CHECKLIST, EXTRA, RULE_CHECKS, SAMPLE_RULES, applyRename, applyRules, parseRuleRows, compareAggregated, parseRename, suggestKeys, toHTML, MISMATCH, MISSING, SAMPLE_KEYS, STATUS_LABELS,
   buildFindings, checkEntitlements, columnsOf, compareReports, isNumericCol, issueCounts,
-  makeReports, parseCSV, sampleEntitlementCase, toCSV, toMarkdown,
+  makeReports, makeOrdersReports, ORDERS_KEYS, parseCSV, sampleEntitlementCase, toCSV, toMarkdown,
 } from '@/lib/validator';
 
 const STATUSES = [MISMATCH, MISSING, EXTRA];
@@ -110,6 +110,7 @@ function IssueChart({ result }) {
 
 function ComparisonTab() {
   const sample = useMemo(() => makeReports(), []);
+  const ordersSample = useMemo(() => makeOrdersReports(), []);
   const [source, setSource] = useState('sample');
   const [files, setFiles] = useState({ legacy: null, migrated: null });
   const [keys, setKeys] = useState(SAMPLE_KEYS);
@@ -120,8 +121,9 @@ function ComparisonTab() {
   const [mode, setMode] = useState('rows');
   const [ruleRows, setRuleRows] = useState(SAMPLE_RULES);
 
-  const legacy = source === 'sample' ? sample.legacy : files.legacy?.rows;
-  const rawMigrated = source === 'sample' ? sample.migrated : files.migrated?.rows;
+  const builtIn = source === 'sample' ? sample : source === 'orders' ? ordersSample : null;
+  const legacy = builtIn ? builtIn.legacy : files.legacy?.rows;
+  const rawMigrated = builtIn ? builtIn.migrated : files.migrated?.rows;
   let migrated = rawMigrated, renameError = '';
   if (rawMigrated) {
     try { migrated = applyRename(rawMigrated, parseRename(rename)); }
@@ -168,10 +170,10 @@ function ComparisonTab() {
     <div>
       <div className="rmv-controls">
         <div className="rmv-seg-ctl" role="radiogroup" aria-label="Data source">
-          {[['sample', 'Sample sales report'], ['upload', 'Upload my CSVs']].map(([v, l]) => (
+          {[['sample', 'Sample sales report'], ['orders', 'Hourly orders (time zones)'], ['upload', 'Upload my CSVs']].map(([v, l]) => (
             <button key={v} type="button" role="radio" aria-checked={source === v}
                     className={source === v ? 'on' : ''}
-                    onClick={() => { setSource(v); setRuleRows(v === 'sample' ? SAMPLE_RULES : []); if (v === 'sample') setKeys(SAMPLE_KEYS); }}>{l}</button>
+                    onClick={() => { setSource(v); setMode('rows'); setRuleRows(v === 'sample' ? SAMPLE_RULES : []); if (v === 'sample') setKeys(SAMPLE_KEYS); if (v === 'orders') setKeys(ORDERS_KEYS); }}>{l}</button>
           ))}
         </div>
         {source === 'upload' && (
@@ -183,6 +185,9 @@ function ComparisonTab() {
         )}
         {source === 'sample' && (
           <p className="rmv-note">120-row sales report with 4 planted migration defects. Can the validator find them?</p>
+        )}
+        {source === 'orders' && (
+          <p className="rmv-note">72-row hourly sales report with 3 planted defects: online orders converted from UTC to India time, revenue cast to INT, and prices cut from 4 to 2 decimals.</p>
         )}
         {shared.length > 0 && (
           <div className="rmv-settings">

@@ -89,8 +89,8 @@ export default function ReportMigrationValidatorPage() {
         <div className="rmv-section" id="demo">
           <h2>Live demo</h2>
           <p>
-            Runs entirely in your browser. Start with the sample report - it has four planted migration defects -
-            or upload two CSV files of your own.
+            Runs entirely in your browser. Start with the sample report - it has four planted migration defects - try the hourly orders
+            sample for a time-zone shift and precision loss, or upload two CSV files of your own.
           </p>
           <ValidatorDemo />
         </div>
