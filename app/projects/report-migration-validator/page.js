@@ -17,7 +17,9 @@ const FINDS = [
   ['Measure drift', 'Constant multipliers (tax, FX), fixed offsets, sign flips and rounding changes.'],
   ['Extra rows', 'Rows that appear only in the new report, such as leaked test data.'],
   ['Text drift', 'Case and whitespace changes, kept apart from real data changes.'],
-  ['Entitlements', 'Each role sees exactly its allowed rows - no leaks, nothing over-filtered.'],
+  ['Entitlements', 'Each role sees exactly its allowed rows - no leaks, nothing over-filtered. On Databricks it tests real Unity Catalog row filters, role by role.'],
+  ['Time-zone shift', 'Missing rows that reappear under a shifted date or time (UTC vs local) are reported as one shift, not as unrelated missing and extra rows.'],
+  ['Precision loss', 'Lost decimal places, a cast to INT truncating values, or numbers stuck at the INT limit (overflow).'],
   ['Totals', 'Report-level totals per measure, with the percentage change.'],
   ['Schema drift', 'Dropped or renamed columns fail the run; renamed columns can be mapped and still compared.'],
   ['Data-quality rules', 'Checks the new report must pass on its own - revenue never negative, no blank regions, only known products.'],
@@ -31,7 +33,7 @@ const STEPS = [
   ['Gate', 'Batch-validate a whole migration from one config; the build fails when any report differs, with a shareable HTML report.'],
 ];
 
-const STACK = ['Python', 'pandas', 'PySpark', 'Databricks SQL', 'Delta Lake', 'Streamlit', 'Claude API', 'pytest', 'GitHub Actions'];
+const STACK = ['Python', 'pandas', 'PySpark', 'Databricks SQL', 'Delta Lake', 'Unity Catalog', 'Asset Bundles', 'Streamlit', 'Claude API', 'pytest', 'GitHub Actions'];
 
 export default function ReportMigrationValidatorPage() {
   return (
@@ -106,15 +108,19 @@ export default function ReportMigrationValidatorPage() {
           <h2>Built for Databricks</h2>
           <p>
             The full project includes a PySpark notebook that runs the same comparison on full-size tables and writes
-            the results to a Delta table, a Streamlit app that reads straight from a Databricks SQL warehouse, a
-            command-line tool for CI/CD, and a test suite that runs on every push with GitHub Actions. The optional AI
+            the results to a Delta table, notebooks that test real <strong>Unity Catalog row filters</strong> by querying
+            as each role, and a <strong>Databricks Asset Bundle</strong> that deploys it all as a scheduled Databricks Job -
+            any failure fails the job, and every run feeds a pass-rate history. There is also a Streamlit app that reads
+            straight from a Databricks SQL warehouse, a command-line tool for CI/CD, and a test suite that runs on every
+            push with GitHub Actions, including the Spark notebooks on a local Spark session. The optional AI
             review sends only a summary and a few sample rows to Claude - never the full report.
           </p>
           <pre className="rmv-code"><code>{`git clone ${REPO}.git
 cd report-migration-validator
 pip install -r requirements.txt
 streamlit run app.py            # web app
-python -m validator.cli --sample  # command line`}</code></pre>
+python -m validator.cli --sample  # command line
+databricks bundle deploy          # Databricks Job`}</code></pre>
         </div>
 
         <div className="rmv-cta">
