@@ -36,7 +36,8 @@ const link = (p) => (p.live ? SITE + p.live : p.code || '');
 // Résumé-only addition to the current role: the validator is a personal project built for this work.
 const VALIDATOR_POINT = 'Built an open-source validator (personal project) that checks migrated reports row by row and tests row-level entitlements';
 
-const RESUME_PROJECTS = [...PROJECTS.slice(0, 2), PORTFOLIO, ...PROJECTS.slice(2)];
+const SHOWN = PROJECTS.filter((p) => !p.resumeHide);
+const RESUME_PROJECTS = [...SHOWN.slice(0, 2), PORTFOLIO, ...SHOWN.slice(2)];
 
 export default function ResumePage() {
   const certs = [...CERTS].sort((a, b) => rank(a) - rank(b));
