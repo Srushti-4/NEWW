@@ -1,0 +1,43 @@
+/* Lakehouse project page: architecture flow + numbers. Builds on ../report-migration-validator/project.css. */
+.lh-flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin: 0.5rem 0 1rem; }
+.lh-layer { position: relative; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.9rem 1rem; background: var(--card); }
+.lh-layer:not(:last-child)::after {
+  content: '→'; position: absolute; right: -0.68rem; top: 50%; transform: translateY(-50%);
+  color: var(--text2); font-weight: 700; font-size: 1rem; z-index: 1;
+}
+.lh-layer h3 { font-size: 1rem; margin-bottom: 0.2rem; }
+.lh-layer .lh-kind { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text2); font-weight: 700; }
+.lh-layer ul { margin: 0.5rem 0 0; padding-left: 1rem; color: var(--text2); font-size: 0.85rem; line-height: 1.55; }
+.lh-layer code { font-size: 0.8rem; }
+.lh-bronze { border-top: 4px solid #b0793b; }
+.lh-silver { border-top: 4px solid #94a3b8; }
+.lh-gold { border-top: 4px solid #d4a017; }
+.lh-src { border-top: 4px solid var(--accent); }
+.lh-side { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.lh-side > div { border: 1px dashed var(--border); border-radius: var(--radius-sm); padding: 0.75rem 1rem; color: var(--text2); font-size: 0.88rem; line-height: 1.6; }
+.lh-side strong { color: var(--text); }
+
+.lh-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin: 0.5rem 0 0.75rem; }
+.lh-stat { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.8rem 1rem; background: var(--card); }
+.lh-stat b { display: block; font-size: 1.6rem; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.lh-stat span { color: var(--text2); font-size: 0.85rem; line-height: 1.4; }
+.lh-note { color: var(--text2); font-size: 0.85rem; max-width: 820px; }
+
+.lh-table-wrap { overflow-x: auto; }
+.lh-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 560px; }
+.lh-table th, .lh-table td { text-align: left; vertical-align: top; padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border); line-height: 1.55; }
+.lh-table th { color: var(--text2); font-weight: 700; }
+.lh-table td:first-child { font-weight: 600; white-space: nowrap; }
+.lh-table td:not(:first-child) { color: var(--text2); }
+
+.lh-scd { overflow-x: auto; }
+.lh-scd table { border-collapse: collapse; font-size: 0.85rem; min-width: 520px; }
+.lh-scd th, .lh-scd td { padding: 0.4rem 0.75rem; border-bottom: 1px solid var(--border); text-align: left; font-variant-numeric: tabular-nums; }
+.lh-scd th { color: var(--text2); }
+.lh-scd tr.lh-cur td { color: var(--pass-fg); background: var(--pass-bg); }
+
+@media (max-width: 820px) {
+  .lh-flow { grid-template-columns: 1fr; }
+  .lh-layer:not(:last-child)::after { content: '↓'; right: 50%; top: auto; bottom: -0.95rem; transform: translateX(50%); }
+  .lh-side { grid-template-columns: 1fr; }
+}
