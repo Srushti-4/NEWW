@@ -15,7 +15,7 @@ export const metadata = {
 
 const FINDINGS = [
   ['Alignment wins', 'Euclidean alignment lifts CSP+LDA from 64.5% to 75.0% (p = 0.008) and the worst person from chance (51%) to 62% - using only unlabelled trials from the new person.'],
-  ['30 seconds is enough', 'Aligning with just 5 unlabelled warm-up trials already lifts CSP+LDA from 64.5% to 70.7% - most of the gain, with no calibration session.'],
+  ['No warm-up needed', 'Online alignment updates after every trial using only past trials, so decoding works from the first trial: 74.8% - matching full offline alignment (75.0%), up from 64.5% (p = 0.008).'],
   ['It holds on 109 people', 'On all 109 people of a second dataset (PhysioNet) alignment lifts CSP+LDA from 61.7% to 68.9% (p = 5e-12) - 82 of 109 people improve.'],
   ['Works across labs', 'A model trained on one dataset is at chance (52%) on another. With alignment it reaches 61% - alignment is what makes transfer between recording setups possible.'],
   ['Mirroring for zero-shot', 'With no data at all from the new person, hemisphere-mirror augmentation lifts CSP+LDA from 64.5% to 71.5% (p = 0.039).'],
@@ -32,7 +32,7 @@ const STEPS = [
 const STATS = [
   ['75.0%', 'accuracy on a brand-new person, no calibration (BCI IV 2a, up from 64.5%)'],
   ['+7.2 pts', 'on all 109 people of a second dataset (p = 5 × 10⁻¹²)'],
-  ['~30 s', 'of unlabelled warm-up EEG recovers most of the gain'],
+  ['Trial 1', 'online alignment decodes from the first trial, no warm-up - 74.8% vs 64.5%'],
 ];
 
 const STACK = ['Python', 'MNE', 'MOABB', 'pyRiemann', 'scikit-learn', 'PyTorch', 'SciPy', 'pytest'];
@@ -128,7 +128,7 @@ export default function EegBciPage() {
         </div>
 
         <div className="rmv-section">
-          <h2>How long a warm-up does a new user need?</h2>
+          <h2>Does a new user need a warm-up at all?</h2>
           <p>
             Alignment needs some unlabelled EEG from the new person. I aligned each held-out person using only their
             first <em>N</em> trials and scored the trials after that.
@@ -145,6 +145,24 @@ export default function EegBciPage() {
           <p>
             <strong>About 30 seconds of unlabelled EEG recovers most of the gain</strong> - a short warm-up instead of a
             labelled calibration session.
+          </p>
+          <p>
+            Then I removed the warm-up altogether. <strong>Online alignment</strong> updates the alignment after every
+            trial using only the trials seen so far - no labels, no look-ahead - so the decoder works from the very
+            first trial, as a real-time BCI would:
+          </p>
+          <div className="bci-table-wrap">
+            <table className="bci-table">
+              <thead><tr><th>CSP+LDA, all trials</th><th>no alignment</th><th>online (from trial 1)</th><th>offline (all trials)</th></tr></thead>
+              <tbody>
+                <tr><td>BCI IV 2a (9 people)</td><td>64.5%</td><td><strong>74.8%</strong></td><td>75.0%</td></tr>
+                <tr><td>PhysioNet (20 people)</td><td>59.3%</td><td><strong>65.7%</strong></td><td>65.1%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Online alignment matches the offline upper bound, which uses future trials it could never have in real
+            use (p = 0.79 and 0.90), and clearly beats no alignment (p = 0.008 and 0.019).
           </p>
         </div>
 
@@ -246,7 +264,7 @@ python scripts/run_baselines.py --dataset BNCI2014_001 --subjects 1-9`}</code></
         <div className="rmv-section">
           <h2>If I had more time</h2>
           <ul className="bci-list">
-            <li>Online, adaptive alignment that updates trial by trial during use, instead of a warm-up recording.</li>
+            <li>Online alignment on all 109 PhysioNet people, and with breaks and electrode drift in a live session.</li>
             <li>Methods for the people every decoder fails on (BCI IV 2a persons 2 and 5) - possibly a different mental strategy.</li>
             <li>Pre-training a network on many datasets at once, then aligning to each new user.</li>
             <li>A real-time demo with a consumer headset.</li>
