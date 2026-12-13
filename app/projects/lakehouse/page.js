@@ -97,7 +97,7 @@ export default function LakehousePage() {
               tables row by row.
             </div>
             <div>
-              <strong>One deploy.</strong> A <strong>Databricks Asset Bundle</strong> deploys the job, the pipeline
+              <strong>One deploy.</strong> A <strong>Databricks Asset Bundle</strong> deploys the job, the pipeline,
               an <strong>AI/BI dashboard</strong> and the governance policies into Unity Catalog, with a target for Databricks Free Edition
               (serverless). The notebooks and the tests call the same Python functions.
             </div>
