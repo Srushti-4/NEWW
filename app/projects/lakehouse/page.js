@@ -31,6 +31,8 @@ const PROBLEMS = [
   ['GDPR erasure', 'On day 4 a customer asks to be deleted.', 'A registry keeps only a hash of the id. The customer is deleted from bronze, silver, quarantine and gold, filtered from any late data, then REORG PURGE + VACUUM remove the old files.'],
   ['Silent bad loads', 'A feed suddenly sends 20% bad rows.', 'Each run writes metrics to pipeline_runs. The job fails if more than 5% of a batch is quarantined or gold does not reconcile with silver.'],
   ['Rebuilding everything', 'Recomputing all of gold every day does not scale.', 'Gold reads the silver change data feed and recomputes only the affected dates and customers, with one MERGE per table.'],
+  ['Who sees customer data', 'Analysts need sales by region, not names.', 'Unity Catalog column mask on names (C*** unless in pii_readers), a row filter so each regional group sees only its cities (mapped in a table), and PII tags.'],
+  ['Silent outages', 'A job fails at night, or the source simply stops sending.', 'New files start the job (file-arrival trigger); any failure emails the owner; a daily freshness check fails if no file arrived for 24 hours.'],
   ['Wrong-city reporting', 'Sales after a move are counted in the old city, or vice versa.', 'Point-in-time join: each order uses the customer version valid at order_ts.'],
 ];
 
@@ -96,7 +98,7 @@ export default function LakehousePage() {
             </div>
             <div>
               <strong>One deploy.</strong> A <strong>Databricks Asset Bundle</strong> deploys the job, the pipeline
-              and an <strong>AI/BI dashboard</strong> into Unity Catalog, with a target for Databricks Free Edition
+              an <strong>AI/BI dashboard</strong> and the governance policies into Unity Catalog, with a target for Databricks Free Edition
               (serverless). The notebooks and the tests call the same Python functions.
             </div>
           </div>
