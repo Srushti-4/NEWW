@@ -30,7 +30,7 @@ const PROBLEMS = [
   ['Schema change', 'On day 3 the source starts sending a coupon_code field.', 'Auto Loader adds the column (the task retry restarts the stream); silver has a fixed contract where older rows get NULL; any other new column is reported, not silently passed on.'],
   ['GDPR erasure', 'On day 4 a customer asks to be deleted.', 'A registry keeps only a hash of the id. The customer is deleted from bronze, silver, quarantine and gold, filtered from any late data, then REORG PURGE + VACUUM remove the old files.'],
   ['Silent bad loads', 'A feed suddenly sends 20% bad rows.', 'Each run writes metrics to pipeline_runs. The job fails if more than 5% of a batch is quarantined or gold does not reconcile with silver.'],
-  ['Rebuilding everything', 'Recomputing all of gold every day grows with history.', 'Gold can read the silver change data feed and recompute only the affected dates and customers. Measured below: at 3 million orders a full rebuild is still faster.'],
+  ['Rebuilding everything', 'Recomputing all of gold every day grows with history.', 'Gold reads the silver change data feed; each gold table updates only the affected rows when under 5% of its keys changed, and rebuilds otherwise - the threshold comes from the benchmark below.'],
   ['Who sees customer data', 'Analysts need sales by region, not names.', 'Unity Catalog column mask on names (C*** unless in pii_readers), a row filter so each regional group sees only its cities (mapped in a table), and PII tags.'],
   ['Silent outages', 'A job fails at night, or the source simply stops sending.', 'New files start the job (file-arrival trigger); any failure emails the owner; a daily freshness check fails if no file arrived for 24 hours.'],
   ['Wrong-city reporting', 'Sales after a move are counted in the old city, or vice versa.', 'Point-in-time join: each order uses the customer version valid at order_ts.'],
@@ -181,18 +181,21 @@ export default function LakehousePage() {
             <table className="lh-table">
               <thead><tr><th>Step</th><th>Time</th><th>What happened</th></tr></thead>
               <tbody>
-                <tr><td>Day&apos;s MERGE into silver</td><td>5.9 s</td><td>Rewrote 2 of 60 files: only the ones holding changed rows</td></tr>
-                <tr><td>Incremental gold</td><td>13.4 s</td><td>Recomputed 2 of 61 dates and 50,628 of 500,000 customers; identical to a full rebuild</td></tr>
-                <tr><td>Full gold rebuild</td><td>7.9 s</td><td>Every date and customer</td></tr>
+                <tr><td>Day&apos;s MERGE into silver</td><td>5.5 s</td><td>Rewrote 2 of 60 files: only the ones holding changed rows</td></tr>
+                <tr><td>Gold, forced incremental</td><td>12.3 s</td><td>Daily table 2.2 s (2 of 61 dates); customer table 5.7 s (50,628 of 500,000 customers)</td></tr>
+                <tr><td>Gold, automatic choice</td><td>8.7 s</td><td>Daily table incremental (1.7 s); customer table rebuilt (4.1 s)</td></tr>
+                <tr><td>Gold, full rebuild</td><td>7.5 s</td><td>Daily table 2.9 s; customer table 4.4 s</td></tr>
               </tbody>
             </table>
           </div>
           <p className="lh-note">
-            The silver MERGE scales as it should. Incremental gold does not pay off at this size: a full rebuild of
-            3 million rows on one machine is cheap, and the incremental path has fixed costs. My first version was 3x slower
-            than a rebuild (it listed 50,000 customer ids in SQL and filtered dates in a way that could not skip files);
-            joining on a table of affected keys cut it from 32.5 s to 13.4 s. Incremental gold pays off when history is
-            much larger than a day&apos;s changes and the tables are clustered. Times are from a 4-core CI runner.
+            All three give identical gold tables. The silver MERGE scales as it should. For gold, the right method depends
+            on how much of a table a day touches: the daily table (3% of dates changed) is faster to update incrementally,
+            while the customer table (10% of customers) is faster to rebuild. So each gold table now chooses for itself -
+            incremental up to 5% of its keys, otherwise a rebuild - and logs the choice. At this size the automatic run is still
+            a little slower overall than a plain rebuild, because finding what changed costs about 3 seconds; that cost is fixed,
+            while a rebuild grows with history. My first incremental version was 3x slower than a rebuild (it listed 50,000
+            customer ids in SQL and filtered dates in a way that could not skip files). Times are from a 4-core CI runner.
           </p>
         </div>
 
